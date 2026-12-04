@@ -136,6 +136,11 @@ function render(d) {
   var savePct = d.inc ? d.bal / d.inc : 0;
   var goalP = d.goal ? Math.max(0, d.bal) / d.goal : 0;
   var h = '';
+  if (d.cash !== undefined) {
+    h += '<div class="card hero"><h2>🏦 இப்போதைய இருப்பு</h2>' +
+         '<div class="big ' + (d.cash >= 0 ? 'pos' : 'neg') + '">' + f3(d.cash) + ' <span style="font-size:15px">OMR</span></div>' +
+         '<div class="sub">செலவழிக்கக்கூடியது (திருப்ப வேண்டிய கடன் நீங்கலாக): <b class="' + (d.spendable >= 0 ? 'pos' : 'neg') + '">' + f3(d.spendable) + '</b></div></div>';
+  }
   h += '<div class="card hero"><h2>இந்த மாத மீதி (Cashflow)</h2>' +
        '<div class="big ' + (d.bal >= 0 ? 'pos' : 'neg') + '">' + f3(d.bal) + ' <span style="font-size:15px">OMR</span></div>' +
        '<div class="sub">சேமிப்பு இலக்கு ' + f0(d.goal) + ' OMR: ' + (d.bal >= d.goal ? '✅ அடைந்தது' : (f3(d.goal - Math.max(d.bal, 0)) + ' குறைவு')) + '</div>' +
