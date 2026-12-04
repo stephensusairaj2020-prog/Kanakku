@@ -326,8 +326,9 @@ function showAsk(prefix) {
   var h = '<button class="x" onclick="skipAsk()">×</button>' + (prefix ? esc(prefix) + '\n\n' : '') +
     '<b>"' + esc(a.part) + '"</b>: இது எந்த category?' + (a.keyword ? '\n<span class="muted">("' + esc(a.keyword) + '" என்பதை நினைவில் வைக்கும்)</span>' : '') + '<div class="ask">';
   C.exp.forEach(function (c, i) { h += '<button onclick="teach(' + i + ',0)">' + (EMO[c] || '') + ' ' + esc(c) + '</button>'; });
-  C.inc.forEach(function (c, i) { h += '<button class="inc" onclick="teach(' + i + ',1)">' + (EMO[c] || '') + ' ' + esc(c) + '</button>'; });
   h += '<button onclick="newCat()" style="border-style:dashed">➕ புது category</button>';
+  h += '</div><div class="muted" style="margin:10px 0 4px">⬇️ வரவு (income) மட்டும்</div><div class="ask">';
+  C.inc.forEach(function (c, i) { h += '<button class="inc" onclick="if(confirm(\'இது வரவு (income)-ஆ?\'))teach(' + i + ',1)">' + (EMO[c] || '') + ' ' + esc(c) + '</button>'; });
   var el = document.getElementById('toast'); el.style.display = 'block'; el.innerHTML = h + '</div>';
 }
 function skipAsk() { var a = asks(); a.shift(); save('asks', a); if (a.length) showAsk(); else hideToast(); }
