@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F172A">
+<title>Stephen கணக்கு</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+
+  :root { --bg:#0F172A; --card:#1E293B; --line:#334155; --text:#E2E8F0; --muted:#94A3B8; --accent:#38BDF8;
+          --green:#4ADE80; --red:#F87171; --yellow:#FBBF24; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--text); font-family:"Noto Sans Tamil","Latha",Arial,sans-serif; }
+  .wrap { max-width:640px; margin:0 auto; padding:0 12px 150px; }
+  header { position:sticky; top:0; z-index:5; background:var(--bg); padding:12px 2px 8px; display:flex; align-items:center; gap:8px; }
+  header h1 { font-size:18px; margin:0; flex:1; color:var(--accent); }
+  .nav { display:flex; align-items:center; gap:4px; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:2px; }
+  .nav button, .icon { background:none; border:none; color:var(--text); font-size:16px; padding:6px 10px; cursor:pointer; }
+  .nav span { font-size:14px; font-weight:700; min-width:78px; text-align:center; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin-top:12px; }
+  .card h2 { font-size:13px; color:var(--muted); margin:0 0 10px; font-weight:600; letter-spacing:.3px; }
+  .hero .big { font-size:34px; font-weight:800; }
+  .hero .sub { color:var(--muted); font-size:13px; margin-top:2px; }
+  .row3 { display:flex; gap:8px; margin-top:12px; }
+  .row3 div { flex:1; background:#0F172A; border-radius:12px; padding:9px; }
+  .row3 b { display:block; font-size:16px; margin-top:2px; }
+  .row3 small { color:var(--muted); font-size:11px; }
+  .bar { height:8px; background:#0F172A; border-radius:6px; overflow:hidden; margin-top:6px; }
+  .bar i { display:block; height:100%; border-radius:6px; }
+  .bline { margin:10px 0; }
+  .bline .top { display:flex; justify-content:space-between; font-size:14px; }
+  .bline .top span:last-child { color:var(--muted); font-size:13px; }
+  .pos { color:var(--green); } .neg { color:var(--red); }
+  .list { display:flex; flex-direction:column; gap:7px; }
+  .item { display:flex; align-items:center; gap:10px; font-size:14px; padding:7px 0; border-bottom:1px solid #263244; }
+  .item:last-child { border-bottom:none; }
+  .item .l { flex:1; } .item .l small { display:block; color:var(--muted); font-size:12px; }
+  .tag { font-size:11px; padding:3px 8px; border-radius:10px; font-weight:700; white-space:nowrap; }
+  .t-paid { background:#14532D; color:#BBF7D0; } .t-late { background:#7F1D1D; color:#FECACA; }
+  .t-soon { background:#78350F; color:#FDE68A; } .t-pending { background:#334155; color:#CBD5E1; }
+  .chart { display:flex; align-items:flex-end; gap:4px; height:120px; margin-top:6px; }
+  .chart .m { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .chart .bars { display:flex; gap:2px; align-items:flex-end; height:100px; }
+  .chart .bars i { width:7px; border-radius:3px 3px 0 0; }
+  .chart small { font-size:9px; color:var(--muted); }
+  .legend { font-size:11px; color:var(--muted); margin-top:6px; }
+  .legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin:0 4px 0 10px; }
+  .dock { position:fixed; left:0; right:0; bottom:0; background:linear-gradient(transparent, var(--bg) 25%); padding:16px 12px 12px; z-index:10; }
+  .dock .in { max-width:640px; margin:0 auto; }
+  .toast { background:#0B2540; border:1px solid var(--accent); border-radius:14px; padding:10px 12px; font-size:14px;
+           white-space:pre-wrap; margin-bottom:8px; position:relative; max-height:40vh; overflow:auto; }
+  .toast .x { position:absolute; right:6px; top:2px; background:none; border:none; color:var(--muted); font-size:18px; }
+  .ask { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .ask button { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:16px; padding:7px 11px; font-size:13px; }
+  .ask button.inc { border-color:var(--green); }
+  form { display:flex; gap:8px; }
+  input[type=text] { flex:1; background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:24px;
+           padding:13px 16px; font-size:16px; outline:none; font-family:inherit; }
+  input[type=text]:focus { border-color:var(--accent); }
+  .send { width:48px; height:48px; border-radius:50%; border:none; background:var(--accent); color:#0F172A; font-size:20px; font-weight:800; }
+  .send:disabled { opacity:.5; }
+  .muted { color:var(--muted); font-size:13px; }
+  .loading { text-align:center; color:var(--muted); padding:40px 0; }
+
+  header img { width:34px; height:34px; border-radius:9px; }
+  .net { font-size:11px; padding:3px 8px; border-radius:10px; font-weight:700; }
+  .on { background:#14532D; color:#BBF7D0; } .off { background:#7F1D1D; color:#FECACA; }
+  .pend { border-color:var(--yellow); }
+  .setup input { width:100%; margin:6px 0 12px; }
+  .btn { background:var(--accent); color:#0F172A; border:none; border-radius:12px; padding:12px 16px; font-weight:800; font-size:15px; width:100%; }
+  .btn2 { background:none; color:var(--muted); border:1px solid var(--line); border-radius:12px; padding:10px; width:100%; margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="icons/icon-192.png" alt="">
+    <h1>Stephen கணக்கு</h1>
+    <span id="net" class="net on">Online</span>
+    <button class="icon" onclick="showSetup()" title="Settings">⚙</button>
+  </header>
+  <div style="display:flex;justify-content:center;gap:8px;align-items:center">
+    <div class="nav"><button onclick="move(-1)">◀</button><span id="lbl">…</span><button onclick="move(1)">▶</button></div>
+    <button class="icon" onclick="refresh()" title="Refresh">⟳</button>
+  </div>
+  <div id="pending"></div>
+  <div id="dash"><div class="loading">Dashboard ஏற்றுகிறது…</div></div>
+</div>
+
+<div class="dock" id="dock"><div class="in">
+  <div id="toast" style="display:none" class="toast"></div>
+  <form id="f">
+    <input id="t" type="text" placeholder="உதா: taxi 1, lunch 3" autocomplete="off">
+    <button class="send" id="b" type="submit">➤</button>
+  </form>
+</div></div>
+
+<script>
+var state = { y: 0, m: 0, data: null, syncing: false };
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var EMO = { 'வாடகை':'🏠','சாப்பாடு':'🍱','போக்குவரத்து':'🚕','பில்கள்':'💡','ஊருக்கு அனுப்பியது':'🇮🇳','shopping':'🛍️','மருத்துவம்':'💊','மற்றவை':'📦','சம்பளம்':'💰','Bonus / Allowance':'🎁','மற்ற வரவு':'➕' };
+var DEF_CATS = { exp: ['வாடகை','சாப்பாடு','போக்குவரத்து','பில்கள்','ஊருக்கு அனுப்பியது','shopping','மருத்துவம்','மற்றவை'], inc: ['சம்பளம்','Bonus / Allowance','மற்ற வரவு'] };
+
+// ---------- storage ----------
+function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function cfg() { return load('cfg', null); }
+function queue() { return load('queue', []); }
+function asks() { return load('asks', []); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function localDate() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+
+// ---------- API ----------
+function api(body) {
+  var c = cfg();
+  if (!c) return Promise.reject(new Error('setup'));
+  body.key = c.key;
+  return fetch(c.url, { method: 'POST', body: JSON.stringify(body) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (!j.ok) throw new Error(j.error === 'unauthorized' ? 'Key தவறு (⚙ settings பாருங்க)' : (j.error || 'error')); return j; });
+}
+
+function f3(n) { return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 }); }
+function f0(n) { return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 }); }
+function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 }); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); }
+function barColor(p) { return p > 1 ? 'var(--red)' : p >= 0.8 ? 'var(--yellow)' : 'var(--green)'; }
+
+function render(d) {
+  state.data = d; state.y = d.y; state.m = d.m;
+  document.getElementById('lbl').textContent = d.label;
+  var savePct = d.inc ? d.bal / d.inc : 0;
+  var goalP = d.goal ? Math.max(0, d.bal) / d.goal : 0;
+  var h = '';
+  h += '<div class="card hero"><h2>இந்த மாத மீதி (Cashflow)</h2>' +
+       '<div class="big ' + (d.bal >= 0 ? 'pos' : 'neg') + '">' + f3(d.bal) + ' <span style="font-size:15px">OMR</span></div>' +
+       '<div class="sub">சேமிப்பு இலக்கு ' + f0(d.goal) + ' OMR: ' + (d.bal >= d.goal ? '✅ அடைந்தது' : (f3(d.goal - Math.max(d.bal, 0)) + ' குறைவு')) + '</div>' +
+       '<div class="bar"><i style="width:' + Math.min(goalP, 1) * 100 + '%;background:' + (goalP >= 1 ? 'var(--green)' : 'var(--accent)') + '"></i></div>' +
+       '<div class="row3"><div><small>வரவு</small><b class="pos">' + f3(d.inc) + '</b></div>' +
+       '<div><small>செலவு</small><b class="neg">' + f3(d.exp) + '</b></div>' +
+       '<div><small>சேமிப்பு %</small><b>' + Math.round(savePct * 100) + '%</b></div></div></div>';
+
+  var ip = d.planTotal ? d.inr / d.planTotal : 0;
+  h += '<div class="card"><h2>🇮🇳 ஊருக்கு அனுப்பியது</h2><div class="bline"><div class="top"><span><b>' + inr(d.inr) + '</b></span><span>Plan ' + inr(d.planTotal) + '</span></div>' +
+       '<div class="bar"><i style="width:' + Math.min(ip, 1) * 100 + '%;background:' + barColor(ip) + '"></i></div></div></div>';
+
+  h += '<div class="card"><h2>💼 Budget</h2>';
+  d.budget.forEach(function (b) {
+    var p = b.budget ? b.spent / b.budget : 0;
+    h += '<div class="bline"><div class="top"><span>' + (EMO[b.cat] || '') + ' ' + esc(b.cat) + '</span><span><b style="color:' + barColor(p) + '">' + f3(b.spent) + '</b> / ' + f0(b.budget) + '</span></div>' +
+         '<div class="bar"><i style="width:' + Math.min(p, 1) * 100 + '%;background:' + barColor(p) + '"></i></div></div>';
+  });
+  h += '</div>';
+
+  var lab = { paid: 'பதிவானது', late: 'தாமதம்', soon: 'விரைவில்', pending: 'நிலுவை' };
+  var dues = d.dues.slice().sort(function (a, b) { var o = { late: 0, soon: 1, pending: 2, paid: 3 }; return o[a.st] - o[b.st] || a.day - b.day; });
+  var nPaid = d.dues.filter(function (x) { return x.st === 'paid'; }).length;
+  h += '<div class="card"><h2>⏰ நிரந்தர கட்டணங்கள் (' + nPaid + '/' + d.dues.length + ' பதிவானது)</h2><div class="list">';
+  dues.forEach(function (x) {
+    h += '<div class="item"><div class="l">' + esc(x.item) + '<small>' + x.day + '-ம் தேதி • ' + (x.cur === 'INR' ? inr(x.amt) : f3(x.amt) + ' OMR') + '</small></div>' +
+         '<span class="tag t-' + x.st + '">' + lab[x.st] + '</span></div>';
+  });
+  h += '</div></div>';
+
+  h += '<div class="card"><h2>🤝 கடன்</h2>';
+  if (!d.loans.length) h += '<div class="muted">நிலுவை கடன் இல்லை</div>';
+  else {
+    h += '<div class="list">';
+    d.loans.forEach(function (l) {
+      var cls = l.st === 'தாமதம்' ? 't-late' : (l.st && l.st.indexOf('due') >= 0) ? 't-soon' : 't-pending';
+      h += '<div class="item"><div class="l">' + esc(l.who) + '<small>' + (l.type === 'வாங்கியது' ? 'நான் தர வேண்டியது' : l.type === 'கொடுத்தது' ? 'எனக்கு வர வேண்டியது' : 'வகை உறுதி செய்யவும்') + (l.due ? ' • ' + l.due : '') + '</small></div>' +
+           '<b>' + (l.cur === 'INR' ? inr(l.left) : f3(l.left)) + '</b> <span class="tag ' + cls + '">' + esc(l.st || '') + '</span></div>';
+    });
+    h += '</div>';
+  }
+  h += '</div>';
+
+  var mx = 1;
+  d.yearly.forEach(function (v) { mx = Math.max(mx, v.inc, v.exp); });
+  h += '<div class="card"><h2>📈 ' + d.y + ' Cashflow</h2><div class="chart">';
+  d.yearly.forEach(function (v, i) {
+    h += '<div class="m" onclick="go(' + d.y + ',' + (i + 1) + ')"><div class="bars">' +
+         '<i style="height:' + (v.inc / mx * 100) + 'px;background:var(--green)"></i>' +
+         '<i style="height:' + (v.exp / mx * 100) + 'px;background:var(--red)"></i></div>' +
+         '<small style="' + (i + 1 === d.m ? 'color:var(--accent);font-weight:700' : '') + '">' + MON[i] + '</small></div>';
+  });
+  h += '</div><div class="legend"><i style="background:var(--green)"></i>வரவு<i style="background:var(--red)"></i>செலவு</div></div>';
+
+  h += '<div class="card"><h2>🧾 சமீபத்திய பதிவுகள்</h2>';
+  if (!d.recent.length) h += '<div class="muted">இந்த மாதம் பதிவுகள் இல்லை</div>';
+  else {
+    h += '<div class="list">';
+    d.recent.forEach(function (r) {
+      h += '<div class="item"><span>' + (EMO[r.cat] || '•') + '</span><div class="l">' + esc(r.desc) + '<small>' + esc(r.d) + ' • ' + esc(r.cat) + '</small></div>' +
+           '<b class="' + (r.type === 'வரவு' ? 'pos' : '') + '">' + (r.type === 'வரவு' ? '+' : '') + (r.cur === 'INR' ? inr(r.amt) : f3(r.amt)) + '</b></div>';
+    });
+    h += '</div>';
+  }
+  h += '</div>';
+  document.getElementById('dash').innerHTML = h;
+  try { localStorage.setItem('dash_' + d.y + '_' + d.m, JSON.stringify(d)); } catch (e) {}
+}
+
+// ---------- dashboard ----------
+function go(y, m) {
+  state.y = y; state.m = m;
+  document.getElementById('lbl').textContent = MON[m - 1] + ' ' + y;
+  var c = load('dash_' + y + '_' + m, null);
+  if (c) render(c); else document.getElementById('dash').innerHTML = '<div class="loading">' + (navigator.onLine ? 'ஏற்றுகிறது…' : 'Offline: இந்த மாதம் இன்னும் cache ஆகவில்லை') + '</div>';
+  if (!navigator.onLine || !cfg()) return;
+  api({ action: 'dashboard', y: y, m: m }).then(function (j) {
+    if (state.y === y && state.m === m) render(j.data);
+    else save('dash_' + y + '_' + m, j.data);
+  }).catch(function (e) { if (e.message !== 'setup') toast('❌ ' + e.message); });
+}
+function refresh() { sync().then(function () { go(state.y, state.m); }); }
+function move(k) { var m = state.m + k, y = state.y; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } go(y, m); }
+
+// ---------- pending / net ----------
+function drawPending() {
+  var q = queue();
+  var net = document.getElementById('net');
+  net.textContent = navigator.onLine ? (q.length ? 'Sync ' + q.length : 'Online') : 'Offline' + (q.length ? ' • ' + q.length : '');
+  net.className = 'net ' + (navigator.onLine ? 'on' : 'off');
+  var el = document.getElementById('pending');
+  if (!q.length) { el.innerHTML = ''; return; }
+  var h = '<div class="card pend"><h2>⏳ Sheet-க்கு போக காத்திருக்கின்றன (' + q.length + ')</h2><div class="list">';
+  q.forEach(function (it) {
+    var t = it.kind === 'teach' ? (it.part + ' → ' + it.cat) : it.kind === 'undo' ? '↩️ undo' : it.text;
+    h += '<div class="item"><div class="l">' + esc(t) + '<small>' + esc(it.date) + '</small></div><span class="tag t-soon">' + (navigator.onLine ? 'sync…' : 'offline') + '</span></div>';
+  });
+  el.innerHTML = h + '</div><div class="muted" style="margin-top:6px">Internet வந்ததும் தானாக Google Sheet-ல் பதிவாகும்.</div></div>';
+}
+
+function sync() {
+  if (state.syncing || !navigator.onLine || !cfg()) { drawPending(); return Promise.resolve(); }
+  var q = queue();
+  if (!q.length) { drawPending(); return Promise.resolve(); }
+  state.syncing = true;
+  var replies = [];
+  function next() {
+    var q = queue();
+    if (!q.length) return Promise.resolve();
+    var it = q[0];
+    var body = it.kind === 'teach' ? { action: 'teach', part: it.part, keyword: it.keyword, cat: it.cat, id: it.id, date: it.date }
+             : it.kind === 'undo' ? { action: 'undo', id: it.id }
+             : { action: 'message', text: it.text, id: it.id, date: it.date };
+    return api(body).then(function (j) {
+      var rest = queue(); rest.shift(); save('queue', rest);
+      if (j.reply) replies.push(j.reply);
+      var a = asks();
+      [j.ask].concat(j.more || []).forEach(function (x) { if (x) a.push({ part: x.part, keyword: x.keyword, date: it.date }); });
+      save('asks', a);
+      drawPending();
+      return next();
+    });
+  }
+  return next().then(function () {
+    state.syncing = false;
+    drawPending();
+    var a = asks();
+    if (a.length) showAsk(replies.join('\n\n'));
+    else if (replies.length) toast(replies.join('\n\n'));
+    go(state.y, state.m);
+  }).catch(function (e) {
+    state.syncing = false; drawPending();
+    if (e.message !== 'setup') toast('⚠️ Sync நிறுத்தம்: ' + e.message + '\nபதிவுகள் பாதுகாப்பாக phone-ல் இருக்கின்றன.');
+  });
+}
+
+// ---------- input ----------
+function send(text) {
+  text = (text || '').trim(); if (!text) return;
+  document.getElementById('t').value = '';
+  if (/^(undo|delete|cancel|தவறு)$/i.test(text)) {
+    var q = queue();
+    if (q.length) { var last = q.pop(); save('queue', q); drawPending(); toast('↩️ Sync ஆகாத "' + (last.text || last.part) + '" நீக்கப்பட்டது'); return; }
+    q.push({ id: uid(), kind: 'undo', date: localDate() }); save('queue', q);
+  } else if (/^(help|\?|உதவி)$/i.test(text)) { toast(HELP); return; }
+  else {
+    var q2 = queue(); q2.push({ id: uid(), kind: 'message', text: text, date: localDate() }); save('queue', q2);
+  }
+  drawPending();
+  if (navigator.onLine) { toast('பதிவு செய்கிறேன்…'); sync(); }
+  else toast('📴 Offline: phone-ல் சேமித்தேன். Internet வந்ததும் Sheet-ல் பதிவாகும்.');
+}
+var HELP = 'Examples:\n• taxi 1\n• lunch 3 (Stephen+Subin)\n• nethu dinner 2.5\n• salary 1088\n• home loan 1 20000 inr\n• kiruba care 8000\n• 15/12 shopping 12\n• taxi 1, lunch 3, tea 0.2\n• kadan Praveen 50 koduthen thiruppa 20/12\n• Praveen 20 thiruppi thanthan\n• undo\n\nOffline-லும் type பண்ணலாம், internet வந்ததும் தானாக sync ஆகும்.';
+
+function toast(text) {
+  var el = document.getElementById('toast');
+  el.style.display = 'block';
+  el.innerHTML = '<button class="x" onclick="hideToast()">×</button>' + esc(text);
+}
+function hideToast() { document.getElementById('toast').style.display = 'none'; }
+
+function showAsk(prefix) {
+  var a = asks()[0]; if (!a) { if (prefix) toast(prefix); return; }
+  var C = (state.data && state.data.cats) || DEF_CATS;
+  var h = '<button class="x" onclick="skipAsk()">×</button>' + (prefix ? esc(prefix) + '\n\n' : '') +
+    '<b>"' + esc(a.part) + '"</b>: இது எந்த category?' + (a.keyword ? '\n<span class="muted">("' + esc(a.keyword) + '" என்பதை நினைவில் வைக்கும்)</span>' : '') + '<div class="ask">';
+  C.exp.forEach(function (c, i) { h += '<button onclick="teach(' + i + ',0)">' + (EMO[c] || '') + ' ' + esc(c) + '</button>'; });
+  C.inc.forEach(function (c, i) { h += '<button class="inc" onclick="teach(' + i + ',1)">' + (EMO[c] || '') + ' ' + esc(c) + '</button>'; });
+  var el = document.getElementById('toast'); el.style.display = 'block'; el.innerHTML = h + '</div>';
+}
+function skipAsk() { var a = asks(); a.shift(); save('asks', a); if (a.length) showAsk(); else hideToast(); }
+function teach(i, isInc) {
+  var C = (state.data && state.data.cats) || DEF_CATS;
+  var cat = isInc ? C.inc[i] : C.exp[i];
+  var a = asks(); var x = a.shift(); save('asks', a);
+  if (!x) return;
+  var q = queue(); q.push({ id: uid(), kind: 'teach', part: x.part, keyword: x.keyword, cat: cat, date: x.date }); save('queue', q);
+  drawPending();
+  if (a.length) showAsk(); else toast(navigator.onLine ? 'பதிவு செய்கிறேன்…' : '📴 Offline: சேமித்தேன், பிறகு sync ஆகும்.');
+  sync();
+}
+
+// ---------- setup ----------
+function showSetup() {
+  var c = cfg() || { url: '', key: '' };
+  document.getElementById('dock').style.display = 'none';
+  document.getElementById('pending').innerHTML = '';
+  document.getElementById('dash').innerHTML = '<div class="card setup"><h2>⚙ இணைப்பு (ஒருமுறை மட்டும்)</h2>' +
+    '<div class="muted">Apps Script Web app URL (…/exec)</div><input type="text" id="su" value="' + esc(c.url) + '" placeholder="https://script.google.com/macros/s/…/exec">' +
+    '<div class="muted">API Key</div><input type="text" id="sk" value="' + esc(c.key) + '" placeholder="Code.gs-ல் உள்ள API_KEY">' +
+    '<button class="btn" onclick="saveSetup()">Test & Save</button>' + (cfg() ? '<button class="btn2" onclick="closeSetup()">Cancel</button>' : '') +
+    '<div id="sm" class="muted" style="margin-top:10px"></div></div>';
+}
+function saveSetup() {
+  var url = document.getElementById('su').value.trim(), key = document.getElementById('sk').value.trim();
+  var sm = document.getElementById('sm');
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) { sm.textContent = 'URL "…/exec" என்று முடிய வேண்டும்'; return; }
+  sm.textContent = 'சோதிக்கிறேன்…';
+  var old = cfg(); save('cfg', { url: url, key: key });
+  api({ action: 'ping' }).then(function () { sm.textContent = '✅ இணைந்தது'; closeSetup(); })
+    .catch(function (e) { if (old) save('cfg', old); else localStorage.removeItem('cfg'); sm.textContent = '❌ ' + e.message; });
+}
+function closeSetup() { document.getElementById('dock').style.display = ''; drawPending(); go(state.y, state.m); sync(); }
+
+// ---------- start ----------
+document.getElementById('f').addEventListener('submit', function (e) { e.preventDefault(); send(document.getElementById('t').value); });
+window.addEventListener('online', function () { drawPending(); sync(); });
+window.addEventListener('offline', drawPending);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { sync(); go(state.y, state.m); } });
+setInterval(function () { if (queue().length) sync(); }, 60000);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+(function init() {
+  var n = new Date(); state.y = n.getFullYear(); state.m = n.getMonth() + 1;
+  drawPending();
+  if (!cfg()) { showSetup(); return; }
+  go(state.y, state.m);
+  if (asks().length) showAsk();
+  sync();
+})();
+</script>
+</body>
+</html>
