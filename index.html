@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0F172A">
-<title>Stephen கணக்கு</title>
+<title>Stephen Cash Flow</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,10 +24,10 @@
   .card h2 { font-size:13px; color:var(--muted); margin:0 0 10px; font-weight:600; letter-spacing:.3px; }
   .hero .big { font-size:34px; font-weight:800; }
   .hero .sub { color:var(--muted); font-size:13px; margin-top:2px; }
-  .row3 { display:flex; gap:8px; margin-top:12px; }
-  .row3 div { flex:1; background:#0F172A; border-radius:12px; padding:9px; }
-  .row3 b { display:block; font-size:16px; margin-top:2px; }
-  .row3 small { color:var(--muted); font-size:11px; }
+  .row3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:12px; }
+  .row3 div { min-width:0; background:#0F172A; border-radius:12px; padding:8px 6px; overflow:hidden; }
+  .row3 b { display:block; font-size:clamp(12px,3.8vw,16px); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row3 small { display:block; color:var(--muted); font-size:clamp(9px,2.6vw,11px); line-height:1.25; overflow-wrap:anywhere; }
   .bar { height:8px; background:#0F172A; border-radius:6px; overflow:hidden; margin-top:6px; }
   .bar i { display:block; height:100%; border-radius:6px; }
   .bline { margin:10px 0; }
@@ -82,7 +82,7 @@
 <div class="wrap">
   <header>
     <img src="icon-192.png" alt="">
-    <h1>Stephen கணக்கு</h1>
+    <h1>Stephen Cash Flow</h1>
     <span id="net" class="net on">Online</span>
     <button class="icon" onclick="showSetup()" title="Settings">⚙</button>
   </header>
@@ -105,8 +105,8 @@
 <script>
 var state = { y: 0, m: 0, data: null, syncing: false };
 var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-var EMO = { 'வாடகை':'🏠','சாப்பாடு':'🍱','போக்குவரத்து':'🚕','பில்கள்':'💡','ஊருக்கு அனுப்பியது':'🇮🇳','shopping':'🛍️','மருத்துவம்':'💊','மற்றவை':'📦','சம்பளம்':'💰','Bonus / Allowance':'🎁','மற்ற வரவு':'➕' };
-var DEF_CATS = { exp: ['வாடகை','சாப்பாடு','போக்குவரத்து','பில்கள்','ஊருக்கு அனுப்பியது','shopping','மருத்துவம்','மற்றவை'], inc: ['சம்பளம்','Bonus / Allowance','மற்ற வரவு'] };
+var EMO = { 'வாடகை':'🏠','சாப்பாடு':'🍱','போக்குவரத்து':'🚕','பில்கள்':'💡','ஊருக்கு அனுப்பியது':'🇮🇳','shopping':'🛍️','மருத்துவம்':'💊','மற்றவை':'📦','Subscriptions':'📱','Laundry':'🧺','Cricket / Team fund':'🏏','India Trip':'🧳','Visa':'🛂','Ticket':'🎫','சம்பளம்':'💰','Bonus / Allowance':'🎁','மற்ற வரவு':'➕' };
+var DEF_CATS = { exp: ['வாடகை','சாப்பாடு','போக்குவரத்து','பில்கள்','Subscriptions','Laundry','Cricket / Team fund','ஊருக்கு அனுப்பியது','shopping','மருத்துவம்','India Trip','Visa','Ticket','மற்றவை'], inc: ['சம்பளம்','Bonus / Allowance','மற்ற வரவு'] };
 
 // ---------- storage ----------
 function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
@@ -268,7 +268,7 @@ function sync() {
     var q = queue();
     if (!q.length) return Promise.resolve();
     var it = q[0];
-    var body = it.kind === 'teach' ? { action: 'teach', part: it.part, keyword: it.keyword, cat: it.cat, id: it.id, date: it.date }
+    var body = it.kind === 'teach' ? { action: 'teach', part: it.part, keyword: it.keyword, cat: it.cat, catType: it.catType, id: it.id, date: it.date }
              : it.kind === 'undo' ? { action: 'undo', id: it.id }
              : it.kind === 'delete' ? { action: 'delete', row: it.row, sig: it.sig, id: it.id }
              : { action: 'message', text: it.text, id: it.id, date: it.date };
@@ -327,15 +327,23 @@ function showAsk(prefix) {
     '<b>"' + esc(a.part) + '"</b>: இது எந்த category?' + (a.keyword ? '\n<span class="muted">("' + esc(a.keyword) + '" என்பதை நினைவில் வைக்கும்)</span>' : '') + '<div class="ask">';
   C.exp.forEach(function (c, i) { h += '<button onclick="teach(' + i + ',0)">' + (EMO[c] || '') + ' ' + esc(c) + '</button>'; });
   C.inc.forEach(function (c, i) { h += '<button class="inc" onclick="teach(' + i + ',1)">' + (EMO[c] || '') + ' ' + esc(c) + '</button>'; });
+  h += '<button onclick="newCat()" style="border-style:dashed">➕ புது category</button>';
   var el = document.getElementById('toast'); el.style.display = 'block'; el.innerHTML = h + '</div>';
 }
 function skipAsk() { var a = asks(); a.shift(); save('asks', a); if (a.length) showAsk(); else hideToast(); }
-function teach(i, isInc) {
+function newCat() {
+  var name = (prompt('புது category பெயர்? (எ.கா. Gym)') || '').trim();
+  if (!name) return;
+  var isInc = confirm('"' + name + '" வரவு (income) category-ஆ?\nOK = வரவு, Cancel = செலவு');
+  teach(-1, isInc, name);
+}
+function teach(i, isInc, newName) {
   var C = (state.data && state.data.cats) || DEF_CATS;
-  var cat = isInc ? C.inc[i] : C.exp[i];
+  var cat = newName || (isInc ? C.inc[i] : C.exp[i]);
+  if (newName && state.data && state.data.cats) (isInc ? C.inc : C.exp).push(newName);
   var a = asks(); var x = a.shift(); save('asks', a);
   if (!x) return;
-  var q = queue(); q.push({ id: uid(), kind: 'teach', part: x.part, keyword: x.keyword, cat: cat, date: x.date }); save('queue', q);
+  var q = queue(); q.push({ id: uid(), kind: 'teach', part: x.part, keyword: x.keyword, cat: cat, catType: isInc ? 'வரவு' : 'செலவு', date: x.date }); save('queue', q);
   drawPending();
   if (a.length) showAsk(); else toast(navigator.onLine ? 'பதிவு செய்கிறேன்…' : '📴 Offline: சேமித்தேன், பிறகு sync ஆகும்.');
   sync();

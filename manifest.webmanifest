@@ -1,7 +1,7 @@
 {
-  "name": "Stephen கணக்கு",
-  "short_name": "கணக்கு",
-  "description": "Stephen-ன் வரவு செலவு dashboard, Google Sheet-உடன் sync",
+  "name": "Stephen Cash Flow",
+  "short_name": "Cash Flow",
+  "description": "Stephen Cash Flow: வரவு செலவு dashboard, Google Sheet-உடன் sync",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
