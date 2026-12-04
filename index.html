@@ -72,6 +72,9 @@
   .setup input { width:100%; margin:6px 0 12px; }
   .btn { background:var(--accent); color:#0F172A; border:none; border-radius:12px; padding:12px 16px; font-weight:800; font-size:15px; width:100%; }
   .del { background:none; border:none; color:var(--muted); font-size:16px; padding:4px 2px 4px 8px; cursor:pointer; }
+  .main { border-color:var(--green); background:linear-gradient(160deg,#14532D33,#1E293B 60%); }
+  .huge { font-size:46px; font-weight:800; line-height:1.1; margin:4px 0 2px; }
+  .huge span { font-size:16px; font-weight:700; }
   .btn2 { background:none; color:var(--muted); border:1px solid var(--line); border-radius:12px; padding:10px; width:100%; margin-top:8px; }
 </style>
 </head>
@@ -136,22 +139,19 @@ function render(d) {
   var savePct = d.inc ? d.bal / d.inc : 0;
   var goalP = d.goal ? Math.max(0, d.bal) / d.goal : 0;
   var h = '';
+  var owe = 0, get = 0;
+  (d.loans || []).forEach(function (l) { var v = l.cur === 'INR' ? l.left / (d.rate || 245) : l.left; if (l.type === 'வாங்கியது') owe += v; else if (l.type === 'கொடுத்தது') get += v; });
   if (d.cash !== undefined) {
-    h += '<div class="card hero"><h2>🏦 இப்போதைய இருப்பு</h2>' +
-         '<div class="big ' + (d.cash >= 0 ? 'pos' : 'neg') + '">' + f3(d.cash) + ' <span style="font-size:15px">OMR</span></div>' +
-         '<div class="sub">செலவழிக்கக்கூடியது (திருப்ப வேண்டிய கடன் நீங்கலாக): <b class="' + (d.spendable >= 0 ? 'pos' : 'neg') + '">' + f3(d.spendable) + '</b></div>';
-    if (d.accounts && d.accounts.length) {
-      h += '<div class="list" style="margin-top:10px">';
-      d.accounts.forEach(function (a) {
-        h += '<div class="item"><div class="l">🏦 ' + esc(a.name) + '<small>' + (a.upd ? 'Update: ' + a.upd : 'இருப்பு இன்னும் போடவில்லை') + '</small></div>' +
-             '<b>' + (a.cur === 'INR' ? inr(a.bal) : f3(a.bal)) + '</b></div>';
-      });
-      h += '<div class="item"><div class="l"><b>மொத்தம் (எல்லா வங்கிகளும்)</b></div><b class="pos">' + f3(d.accTotal) + ' OMR</b></div></div>';
-    }
-    h += '</div>';
+    h += '<div class="card hero main"><h2>🏦 இப்போதைய இருப்பு</h2>' +
+         '<div class="huge ' + (d.cash >= 0 ? 'pos' : 'neg') + '">' + f3(d.cash) + '<span> OMR</span></div>' +
+         '<div class="row3"><div><small>செலவழிக்கக்கூடியது</small><b class="' + (d.spendable >= 0 ? 'pos' : 'neg') + '">' + f3(d.spendable) + '</b></div>' +
+         '<div><small>தர வேண்டியது</small><b class="neg">' + f3(owe) + '</b></div>' +
+         '<div><small>வர வேண்டியது</small><b class="pos">' + f3(get) + '</b></div></div></div>';
+  } else {
+    h += '<div class="card"><div class="muted">⚠️ இருப்பு காட்ட Apps Script-ல் புது Code.gs deploy (New version) செய்யவும்.</div></div>';
   }
   h += '<div class="card hero"><h2>இந்த மாத மீதி (Cashflow)</h2>' +
-       '<div class="big ' + (d.bal >= 0 ? 'pos' : 'neg') + '">' + f3(d.bal) + ' <span style="font-size:15px">OMR</span></div>' +
+       '<div class="big ' + (d.bal >= 0 ? 'pos' : 'neg') + '" style="font-size:24px">' + f3(d.bal) + ' <span style="font-size:15px">OMR</span></div>' +
        '<div class="sub">சேமிப்பு இலக்கு ' + f0(d.goal) + ' OMR: ' + (d.bal >= d.goal ? '✅ அடைந்தது' : (f3(d.goal - Math.max(d.bal, 0)) + ' குறைவு')) + '</div>' +
        '<div class="bar"><i style="width:' + Math.min(goalP, 1) * 100 + '%;background:' + (goalP >= 1 ? 'var(--green)' : 'var(--accent)') + '"></i></div>' +
        '<div class="row3"><div><small>வரவு</small><b class="pos">' + f3(d.inc) + '</b></div>' +
@@ -204,6 +204,14 @@ function render(d) {
   });
   h += '</div><div class="legend"><i style="background:var(--green)"></i>வரவு<i style="background:var(--red)"></i>செலவு</div></div>';
 
+  if (d.accounts && d.accounts.length) {
+    h += '<div class="card"><h2>🏦 வங்கி கணக்குகள்</h2><div class="list">';
+    d.accounts.forEach(function (a) {
+      h += '<div class="item"><div class="l">' + esc(a.name) + '<small>' + (a.upd ? 'Update: ' + a.upd : 'இருப்பு இன்னும் போடவில்லை') + '</small></div>' +
+           '<b>' + (a.cur === 'INR' ? inr(a.bal) : f3(a.bal)) + '</b></div>';
+    });
+    h += '<div class="item"><div class="l"><b>மொத்தம் (எல்லா வங்கிகளும்)</b></div><b class="pos">' + f3(d.accTotal) + ' OMR</b></div></div></div>';
+  }
   h += '<div class="card"><h2>🧾 சமீபத்திய பதிவுகள்</h2>';
   if (!d.recent.length) h += '<div class="muted">இந்த மாதம் பதிவுகள் இல்லை</div>';
   else {
