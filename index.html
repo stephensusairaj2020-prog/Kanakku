@@ -139,7 +139,16 @@ function render(d) {
   if (d.cash !== undefined) {
     h += '<div class="card hero"><h2>🏦 இப்போதைய இருப்பு</h2>' +
          '<div class="big ' + (d.cash >= 0 ? 'pos' : 'neg') + '">' + f3(d.cash) + ' <span style="font-size:15px">OMR</span></div>' +
-         '<div class="sub">செலவழிக்கக்கூடியது (திருப்ப வேண்டிய கடன் நீங்கலாக): <b class="' + (d.spendable >= 0 ? 'pos' : 'neg') + '">' + f3(d.spendable) + '</b></div></div>';
+         '<div class="sub">செலவழிக்கக்கூடியது (திருப்ப வேண்டிய கடன் நீங்கலாக): <b class="' + (d.spendable >= 0 ? 'pos' : 'neg') + '">' + f3(d.spendable) + '</b></div>';
+    if (d.accounts && d.accounts.length) {
+      h += '<div class="list" style="margin-top:10px">';
+      d.accounts.forEach(function (a) {
+        h += '<div class="item"><div class="l">🏦 ' + esc(a.name) + '<small>' + (a.upd ? 'Update: ' + a.upd : 'இருப்பு இன்னும் போடவில்லை') + '</small></div>' +
+             '<b>' + (a.cur === 'INR' ? inr(a.bal) : f3(a.bal)) + '</b></div>';
+      });
+      h += '<div class="item"><div class="l"><b>மொத்தம் (எல்லா வங்கிகளும்)</b></div><b class="pos">' + f3(d.accTotal) + ' OMR</b></div></div>';
+    }
+    h += '</div>';
   }
   h += '<div class="card hero"><h2>இந்த மாத மீதி (Cashflow)</h2>' +
        '<div class="big ' + (d.bal >= 0 ? 'pos' : 'neg') + '">' + f3(d.bal) + ' <span style="font-size:15px">OMR</span></div>' +
@@ -294,7 +303,7 @@ function send(text) {
   if (navigator.onLine) { toast('பதிவு செய்கிறேன்…'); sync(); }
   else toast('📴 Offline: phone-ல் சேமித்தேன். Internet வந்ததும் Sheet-ல் பதிவாகும்.');
 }
-var HELP = 'Examples:\n• taxi 1\n• lunch 3 (Stephen+Subin)\n• nethu dinner 2.5\n• salary 1088\n• home loan 1 20000 inr\n• kiruba care 8000\n• 15/12 shopping 12\n• taxi 1, lunch 3, tea 0.2\n• kadan Praveen 50 koduthen thiruppa 20/12\n• Praveen 20 thiruppi thanthan\n• undo\n\nOffline-லும் type பண்ணலாம், internet வந்ததும் தானாக sync ஆகும்.';
+var HELP = 'Examples:\n• taxi 1\n• lunch 3 (Stephen+Subin)\n• nethu dinner 2.5\n• salary 1088\n• home loan 1 20000 inr\n• kiruba care 8000\n• 15/12 shopping 12\n• taxi 1, lunch 3, tea 0.2\n• kadan Praveen 50 koduthen thiruppa 20/12\n• Praveen 20 thiruppi thanthan\n• balance canara 25000\n• undo\n\nOffline-லும் type பண்ணலாம், internet வந்ததும் தானாக sync ஆகும்.';
 
 function toast(text) {
   var el = document.getElementById('toast');
