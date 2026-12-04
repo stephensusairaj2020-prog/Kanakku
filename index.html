@@ -71,6 +71,7 @@
   .pend { border-color:var(--yellow); }
   .setup input { width:100%; margin:6px 0 12px; }
   .btn { background:var(--accent); color:#0F172A; border:none; border-radius:12px; padding:12px 16px; font-weight:800; font-size:15px; width:100%; }
+  .del { background:none; border:none; color:var(--muted); font-size:16px; padding:4px 2px 4px 8px; cursor:pointer; }
   .btn2 { background:none; color:var(--muted); border:1px solid var(--line); border-radius:12px; padding:10px; width:100%; margin-top:8px; }
 </style>
 </head>
@@ -193,9 +194,9 @@ function render(d) {
   if (!d.recent.length) h += '<div class="muted">இந்த மாதம் பதிவுகள் இல்லை</div>';
   else {
     h += '<div class="list">';
-    d.recent.forEach(function (r) {
+    d.recent.forEach(function (r, ri) {
       h += '<div class="item"><span>' + (EMO[r.cat] || '•') + '</span><div class="l">' + esc(r.desc) + '<small>' + esc(r.d) + ' • ' + esc(r.cat) + '</small></div>' +
-           '<b class="' + (r.type === 'வரவு' ? 'pos' : '') + '">' + (r.type === 'வரவு' ? '+' : '') + (r.cur === 'INR' ? inr(r.amt) : f3(r.amt)) + '</b></div>';
+           '<b class="' + (r.type === 'வரவு' ? 'pos' : '') + '">' + (r.type === 'வரவு' ? '+' : '') + (r.cur === 'INR' ? inr(r.amt) : f3(r.amt)) + '</b>' + (r.row ? '<button class="del" onclick="delRow(' + ri + ')" title="நீக்கு">🗑</button>' : '') + '</div>';
     });
     h += '</div>';
   }
@@ -229,7 +230,7 @@ function drawPending() {
   if (!q.length) { el.innerHTML = ''; return; }
   var h = '<div class="card pend"><h2>⏳ Sheet-க்கு போக காத்திருக்கின்றன (' + q.length + ')</h2><div class="list">';
   q.forEach(function (it) {
-    var t = it.kind === 'teach' ? (it.part + ' → ' + it.cat) : it.kind === 'undo' ? '↩️ undo' : it.text;
+    var t = it.kind === 'teach' ? (it.part + ' → ' + it.cat) : it.kind === 'undo' ? '↩️ undo' : it.kind === 'delete' ? '🗑 நீக்கு: ' + it.label : it.text;
     h += '<div class="item"><div class="l">' + esc(t) + '<small>' + esc(it.date) + '</small></div><span class="tag t-soon">' + (navigator.onLine ? 'sync…' : 'offline') + '</span></div>';
   });
   el.innerHTML = h + '</div><div class="muted" style="margin-top:6px">Internet வந்ததும் தானாக Google Sheet-ல் பதிவாகும்.</div></div>';
@@ -247,6 +248,7 @@ function sync() {
     var it = q[0];
     var body = it.kind === 'teach' ? { action: 'teach', part: it.part, keyword: it.keyword, cat: it.cat, id: it.id, date: it.date }
              : it.kind === 'undo' ? { action: 'undo', id: it.id }
+             : it.kind === 'delete' ? { action: 'delete', row: it.row, sig: it.sig, id: it.id }
              : { action: 'message', text: it.text, id: it.id, date: it.date };
     return api(body).then(function (j) {
       var rest = queue(); rest.shift(); save('queue', rest);
@@ -315,6 +317,16 @@ function teach(i, isInc) {
   drawPending();
   if (a.length) showAsk(); else toast(navigator.onLine ? 'பதிவு செய்கிறேன்…' : '📴 Offline: சேமித்தேன், பிறகு sync ஆகும்.');
   sync();
+}
+
+function delRow(i) {
+  var r = state.data && state.data.recent[i]; if (!r) return;
+  var label = r.desc + ' (' + (r.cur === 'INR' ? inr(r.amt) : f3(r.amt) + ' OMR') + ', ' + r.d + ')';
+  if (!confirm('இந்த பதிவை நீக்கவா?\n\n' + label)) return;
+  var q = queue(); q.push({ id: uid(), kind: 'delete', row: r.row, sig: r.sig, label: label, date: localDate() }); save('queue', q);
+  state.data.recent.splice(i, 1); render(state.data);
+  drawPending();
+  if (navigator.onLine) { toast('நீக்குகிறேன்…'); sync(); } else toast('📴 Offline: internet வந்ததும் Sheet-லிருந்து நீக்கப்படும்.');
 }
 
 // ---------- setup ----------
