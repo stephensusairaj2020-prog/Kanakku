@@ -76,6 +76,37 @@
   .huge { font-size:46px; font-weight:800; line-height:1.1; margin:4px 0 2px; }
   .huge span { font-size:16px; font-weight:700; }
   .btn2 { background:none; color:var(--muted); border:1px solid var(--line); border-radius:12px; padding:10px; width:100%; margin-top:8px; }
+  /* ---- simple mode ---- */
+  .wrap { padding-bottom:170px; }
+  .bal { text-align:center; padding:22px 14px 16px; }
+  .bal .lbl { color:var(--muted); font-size:15px; }
+  .bal .amt { font-size:52px; font-weight:800; line-height:1.1; margin:6px 0 2px; }
+  .bal .amt span { font-size:18px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
+  .two div { background:#0F172A; border-radius:12px; padding:10px; text-align:center; }
+  .two small { display:block; color:var(--muted); font-size:13px; }
+  .two b { font-size:20px; }
+  .quick { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+  .quick button { background:#0F172A; border:1px solid var(--line); border-radius:14px; color:var(--text); padding:12px 2px 9px;
+                  font-size:12px; font-family:inherit; display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .quick button i { font-style:normal; font-size:26px; }
+  .quick button.inc { border-color:var(--green); }
+  .quick button:active { transform:scale(.96); background:var(--card); }
+  .tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
+  .tabs button { background:var(--card); border:1px solid var(--line); color:var(--muted); border-radius:12px; padding:10px; font-size:14px; font-family:inherit; }
+  .tabs button.on2 { color:#0F172A; background:var(--accent); border-color:var(--accent); font-weight:800; }
+  .sheet { position:fixed; inset:0; background:#000a; z-index:20; display:none; align-items:flex-end; }
+  .sheet .box { background:var(--card); width:100%; max-width:640px; margin:0 auto; border-radius:20px 20px 0 0; padding:18px 16px 22px; }
+  .sheet h3 { margin:0 0 12px; font-size:20px; }
+  .sheet input { width:100%; background:#0F172A; color:var(--text); border:1px solid var(--line); border-radius:14px; padding:14px; font-size:28px;
+                 font-weight:800; text-align:center; outline:none; font-family:inherit; }
+  .sheet input.note { font-size:16px; font-weight:400; text-align:left; margin-top:8px; }
+  .sheet .acts { display:grid; grid-template-columns:1fr 2fr; gap:8px; margin-top:14px; }
+  .sheet .acts button { border:none; border-radius:14px; padding:15px; font-size:17px; font-weight:800; font-family:inherit; }
+  .sheet input::-webkit-outer-spin-button, .sheet input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  .sheet input[type=number] { -moz-appearance:textfield; }
+  .dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+  .warn { border-color:var(--yellow); }
 </style>
 </head>
 <body>
@@ -83,10 +114,10 @@
   <header>
     <img src="icon-192.png" alt="">
     <h1>Stephen Cash Flow</h1>
-    <span id="net" class="net on">Online</span>
+    <span id="net" class="net on">●</span>
     <button class="icon" onclick="showSetup()" title="Settings">⚙</button>
   </header>
-  <div style="display:flex;justify-content:center;gap:8px;align-items:center">
+  <div id="navrow" style="display:none;justify-content:center;gap:8px;align-items:center">
     <div class="nav"><button onclick="move(-1)">◀</button><span id="lbl">…</span><button onclick="move(1)">▶</button></div>
     <button class="icon" onclick="refresh()" title="Refresh">⟳</button>
   </div>
@@ -97,9 +128,18 @@
 <div class="dock" id="dock"><div class="in">
   <div id="toast" style="display:none" class="toast"></div>
   <form id="f">
-    <input id="t" type="text" placeholder="உதா: taxi 1, lunch 3" autocomplete="off">
+    <input id="t" type="text" placeholder="அல்லது type பண்ணுங்க: taxi 1" autocomplete="off">
     <button class="send" id="b" type="submit">➤</button>
   </form>
+  <div class="tabs"><button id="tb1" class="on2" onclick="tab(1)">🏠 Home</button><button id="tb2" onclick="tab(2)">📊 முழு விவரம்</button></div>
+</div></div>
+
+<div class="sheet" id="sheet" onclick="if(event.target===this)closeQ()"><div class="box">
+  <h3 id="qt">Taxi</h3>
+  <input id="qa" type="number" inputmode="decimal" step="0.001" placeholder="0.000">
+  <input id="qn" class="note" type="text" placeholder="குறிப்பு (விருப்பம்)" autocomplete="off">
+  <div class="acts"><button style="background:#0F172A;color:var(--muted)" onclick="closeQ()">ரத்து</button>
+  <button style="background:var(--accent);color:#0F172A" onclick="saveQ()">✓ சேர்</button></div>
 </div></div>
 
 <script>
@@ -133,8 +173,67 @@ function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximu
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); }
 function barColor(p) { return p > 1 ? 'var(--red)' : p >= 0.8 ? 'var(--yellow)' : 'var(--green)'; }
 
+var QUICK = [
+  { e:'🚕', t:'Taxi', k:'taxi' }, { e:'🍱', t:'சாப்பாடு', k:'food' }, { e:'🛒', t:'Grocery', k:'grocery' }, { e:'🧺', t:'Laundry', k:'laundry' },
+  { e:'💡', t:'Bill', k:'bill' }, { e:'🛍️', t:'Shopping', k:'shopping' }, { e:'🏏', t:'Cricket', k:'cricket' }, { e:'💰', t:'வரவு', k:'varavu', inc:1 }
+];
+state.tab = 1;
+function tab(n) {
+  state.tab = n;
+  document.getElementById('tb1').className = n === 1 ? 'on2' : '';
+  document.getElementById('tb2').className = n === 2 ? 'on2' : '';
+  document.getElementById('navrow').style.display = n === 2 ? 'flex' : 'none';
+  if (n === 1) { var t = new Date(); if (state.y !== t.getFullYear() || state.m !== t.getMonth() + 1) { go(t.getFullYear(), t.getMonth() + 1); return; } }
+  if (state.data) render(state.data);
+  window.scrollTo(0, 0);
+}
+var qCur = null;
+function openQ(i) {
+  qCur = QUICK[i];
+  document.getElementById('qt').textContent = qCur.e + ' ' + qCur.t + (qCur.inc ? ' (வந்த பணம்)' : '') + ': எவ்வளவு OMR?';
+  document.getElementById('qa').value = ''; document.getElementById('qn').value = '';
+  document.getElementById('sheet').style.display = 'flex';
+  setTimeout(function () { document.getElementById('qa').focus(); }, 50);
+}
+function closeQ() { document.getElementById('sheet').style.display = 'none'; }
+function saveQ() {
+  var a = parseFloat(document.getElementById('qa').value);
+  if (!(a > 0)) { document.getElementById('qa').focus(); return; }
+  var n = document.getElementById('qn').value.trim().replace(/\d/g, '');
+  closeQ();
+  send(qCur.k + (n ? ' ' + n : '') + ' ' + a);
+}
+function homeHtml(d) {
+  var h = '';
+  var cash = d.cash !== undefined ? d.cash : d.bal;
+  h += '<div class="card main bal"><div class="lbl">🏦 இப்போ கையில இருக்கிற பணம்</div>' +
+       '<div class="amt ' + (cash >= 0 ? 'pos' : 'neg') + '">' + f3(cash) + '<span> OMR</span></div>' +
+       '<div class="two"><div><small>' + MON[d.m - 1] + ' வரவு</small><b class="pos">' + f3(d.inc) + '</b></div>' +
+       '<div><small>' + MON[d.m - 1] + ' செலவு</small><b class="neg">' + f3(d.exp) + '</b></div></div></div>';
+  h += '<div class="card"><h2>➕ சேர்க்க: ஒரு தடவை தொடுங்க</h2><div class="quick">';
+  QUICK.forEach(function (q, i) { h += '<button class="' + (q.inc ? 'inc' : '') + '" onclick="openQ(' + i + ')"><i>' + q.e + '</i>' + q.t + '</button>'; });
+  h += '</div></div>';
+  // only important alerts
+  var al = [];
+  (d.budget || []).forEach(function (b) { if (b.budget && b.spent > b.budget) al.push('🔴 ' + b.cat + ' budget தாண்டியது (' + f3(b.spent) + ' / ' + f0(b.budget) + ')'); });
+  (d.loans || []).forEach(function (l) { if (l.st === 'தாமதம்' || (l.st && l.st.indexOf('due') >= 0)) al.push('🤝 ' + l.who + ': ' + (l.cur === 'INR' ? inr(l.left) : f3(l.left)) + (l.due ? ' • ' + l.due : '')); });
+  if (al.length) h += '<div class="card warn"><h2>⚠️ கவனிக்க</h2><div class="list">' + al.map(function (x) { return '<div class="item">' + esc(x) + '</div>'; }).join('') + '</div></div>';
+  h += '<div class="card"><h2>🧾 கடைசி பதிவுகள்</h2>';
+  if (!d.recent.length) h += '<div class="muted">இன்னும் பதிவு இல்லை</div>';
+  else {
+    h += '<div class="list">';
+    d.recent.slice(0, 5).forEach(function (r, ri) {
+      h += '<div class="item"><span>' + (EMO[r.cat] || '•') + '</span><div class="l">' + esc(r.desc) + '<small>' + esc(r.d) + '</small></div>' +
+           '<b class="' + (r.type === 'வரவு' ? 'pos' : '') + '">' + (r.type === 'வரவு' ? '+' : '') + (r.cur === 'INR' ? inr(r.amt) : f3(r.amt)) + '</b>' + (r.row ? '<button class="del" onclick="delRow(' + ri + ')">🗑</button>' : '') + '</div>';
+    });
+    h += '</div><button class="btn2" onclick="tab(2)">எல்லாம் பார்க்க ›</button>';
+  }
+  return h + '</div>';
+}
 function render(d) {
   state.data = d; state.y = d.y; state.m = d.m;
+  try { localStorage.setItem('dash_' + d.y + '_' + d.m, JSON.stringify(d)); } catch (e) {}
+  if (state.tab === 1) { document.getElementById('lbl').textContent = d.label; document.getElementById('dash').innerHTML = homeHtml(d); return; }
   document.getElementById('lbl').textContent = d.label;
   var savePct = d.inc ? d.bal / d.inc : 0;
   var goalP = d.goal ? Math.max(0, d.bal) / d.goal : 0;
@@ -246,16 +345,16 @@ function move(k) { var m = state.m + k, y = state.y; if (m < 1) { m = 12; y--; }
 function drawPending() {
   var q = queue();
   var net = document.getElementById('net');
-  net.textContent = navigator.onLine ? (q.length ? 'Sync ' + q.length : 'Online') : 'Offline' + (q.length ? ' • ' + q.length : '');
+  net.textContent = navigator.onLine ? (q.length ? '⏳ ' + q.length : '● Online') : '📴 Offline' + (q.length ? ' • ' + q.length : '');
   net.className = 'net ' + (navigator.onLine ? 'on' : 'off');
   var el = document.getElementById('pending');
   if (!q.length) { el.innerHTML = ''; return; }
-  var h = '<div class="card pend"><h2>⏳ Sheet-க்கு போக காத்திருக்கின்றன (' + q.length + ')</h2><div class="list">';
+  var h = '<div class="card pend"><h2>⏳ இன்னும் Sheet-க்கு போகல (' + q.length + ')</h2><div class="list">';
   q.forEach(function (it) {
     var t = it.kind === 'teach' ? (it.part + ' → ' + it.cat) : it.kind === 'undo' ? '↩️ undo' : it.kind === 'delete' ? '🗑 நீக்கு: ' + it.label : it.text;
     h += '<div class="item"><div class="l">' + esc(t) + '<small>' + esc(it.date) + '</small></div><span class="tag t-soon">' + (navigator.onLine ? 'sync…' : 'offline') + '</span></div>';
   });
-  el.innerHTML = h + '</div><div class="muted" style="margin-top:6px">Internet வந்ததும் தானாக Google Sheet-ல் பதிவாகும்.</div></div>';
+  el.innerHTML = h + '</div><div class="muted" style="margin-top:6px">Internet வந்ததும் தானா போயிடும். கவலை வேண்டாம்.</div></div>';
 }
 
 function sync() {
@@ -313,10 +412,13 @@ function send(text) {
 }
 var HELP = 'Examples:\n• taxi 1\n• lunch 3 (Stephen+Subin)\n• nethu dinner 2.5\n• salary 1088\n• home loan 1 20000 inr\n• kiruba care 8000\n• 15/12 shopping 12\n• taxi 1, lunch 3, tea 0.2\n• kadan Praveen 50 koduthen thiruppa 20/12\n• Praveen 20 thiruppi thanthan\n• balance canara 25000\n• undo\n\nOffline-லும் type பண்ணலாம், internet வந்ததும் தானாக sync ஆகும்.';
 
+var tTimer = null;
 function toast(text) {
   var el = document.getElementById('toast');
   el.style.display = 'block';
   el.innerHTML = '<button class="x" onclick="hideToast()">×</button>' + esc(text);
+  clearTimeout(tTimer);
+  if (!/❌|⚠️|🤔/.test(text)) tTimer = setTimeout(hideToast, 6000);
 }
 function hideToast() { document.getElementById('toast').style.display = 'none'; }
 
@@ -384,6 +486,8 @@ function closeSetup() { document.getElementById('dock').style.display = ''; draw
 
 // ---------- start ----------
 document.getElementById('f').addEventListener('submit', function (e) { e.preventDefault(); send(document.getElementById('t').value); });
+document.getElementById('qa').addEventListener('keydown', function (e) { if (e.key === 'Enter') saveQ(); });
+document.getElementById('qn').addEventListener('keydown', function (e) { if (e.key === 'Enter') saveQ(); });
 window.addEventListener('online', function () { drawPending(); sync(); });
 window.addEventListener('offline', drawPending);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) { sync(); go(state.y, state.m); } });
